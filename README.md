@@ -21,6 +21,8 @@ Automates the full lifecycle from drop list monitoring through registration, DNS
 
 ## Architecture
 
+See the full **[system architecture diagrams](docs/architecture-diagram.md)** for detailed visuals of every component.
+
 ```
 Telegram Bot <-> FastAPI <-> PostgreSQL
                   |
@@ -47,7 +49,7 @@ Telegram Bot <-> FastAPI <-> PostgreSQL
 ## Quick start
 
 ```bash
-git clone https://github.com/YOUR_USER/dotfi.git
+git clone https://github.com/palvimaki/DotFiDomainManager.git
 cd dotfi
 bash scripts/dev_bootstrap.sh
 
@@ -89,7 +91,9 @@ python -m src.telegram.bot
 | /prh query | Finnish trademark search |
 | /leads | View lead inquiries |
 | /kanban | Task board |
-| /sedo domain.fi EUR | List on Sedo marketplace |
+| /market list domain.fi EUR | List on all configured marketplaces |
+| /market show domain.fi | Check listing status across marketplaces |
+| /sedo domain.fi EUR | List on Sedo marketplace (shortcut) |
 
 See [docs/03_telegram_commands.md](docs/03_telegram_commands.md) for full documentation.
 
@@ -120,7 +124,7 @@ candidate -> queued -> acquired -> provisioned -> lander_ready -> core
 ```bash
 export DOTFI_USER=youruser
 export DOTFI_DIR=/home/youruser/dotfi
-export DOTFI_REPO=https://github.com/YOUR_USER/dotfi.git
+export DOTFI_REPO=https://github.com/palvimaki/DotFiDomainManager.git
 bash deploy/install.sh
 ```
 
