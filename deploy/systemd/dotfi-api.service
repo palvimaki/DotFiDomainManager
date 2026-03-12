@@ -1,0 +1,25 @@
+[Unit]
+Description=dotfi — FastAPI (lander engine + HTTP API)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/home/deploy/dotfi
+EnvironmentFile=/home/deploy/dotfi/.env
+ExecStart=/home/deploy/dotfi/.venv/bin/uvicorn src.app.main:app \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --workers 2 \
+    --access-log \
+    --log-level info
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/deploy/dotfi
+
+[Install]
+WantedBy=multi-user.target

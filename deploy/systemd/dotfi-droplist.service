@@ -1,0 +1,14 @@
+[Unit]
+Description=dotfi — monthly droplist ingest + evaluation
+After=network.target postgresql.service
+
+[Service]
+Type=oneshot
+User=deploy
+WorkingDirectory=/home/deploy/dotfi
+EnvironmentFile=/home/deploy/dotfi/.env
+ExecStart=/home/deploy/dotfi/.venv/bin/python -m src.jobs.droplist_ingest
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/deploy/dotfi

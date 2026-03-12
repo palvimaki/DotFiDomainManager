@@ -1,0 +1,10 @@
+[Unit]
+Description=dotfi — run cert check on 1st of each month at 08:00
+
+[Timer]
+OnCalendar=*-*-01 08:00:00
+Persistent=true
+Unit=dotfi-certcheck.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=dotfi — run task worker every 10 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=10min
+Unit=dotfi-worker.service
+RandomizedDelaySec=30
+
+[Install]
+WantedBy=timers.target

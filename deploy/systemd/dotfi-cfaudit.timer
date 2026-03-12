@@ -1,0 +1,11 @@
+[Unit]
+Description=dotfi — run CF audit nightly at 02:00
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+Unit=dotfi-cfaudit.service
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=dotfi — run renewal review weekly Sunday at 20:00
+
+[Timer]
+OnCalendar=Sun *-*-* 20:00:00
+Persistent=true
+Unit=dotfi-renewal.service
+
+[Install]
+WantedBy=timers.target

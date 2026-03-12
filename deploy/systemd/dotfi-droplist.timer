@@ -1,0 +1,10 @@
+[Unit]
+Description=dotfi — run droplist ingest monthly on the 28th
+
+[Timer]
+OnCalendar=*-*-28 23:50:00
+Persistent=true
+Unit=dotfi-droplist.service
+
+[Install]
+WantedBy=timers.target

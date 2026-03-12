@@ -1,0 +1,20 @@
+[Unit]
+Description=dotfi — Telegram bot (ops console)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=deploy
+WorkingDirectory=/home/deploy/dotfi
+EnvironmentFile=/home/deploy/dotfi/.env
+ExecStart=/home/deploy/dotfi/.venv/bin/python -m src.telegram.bot
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/deploy/dotfi
+
+[Install]
+WantedBy=multi-user.target

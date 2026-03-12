@@ -1,0 +1,18 @@
+[Unit]
+Description=dotfi — task worker (oneshot, triggered by timer)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=deploy
+WorkingDirectory=/home/deploy/dotfi
+EnvironmentFile=/home/deploy/dotfi/.env
+ExecStart=/home/deploy/dotfi/.venv/bin/python -m src.jobs.worker
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/deploy/dotfi
+
+[Install]
+WantedBy=multi-user.target

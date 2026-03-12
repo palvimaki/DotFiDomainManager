@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ meta_description }}">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #fff; color: #212529; margin: 0; padding: 0;
+    }
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      color: white; text-align: center; padding: 6rem 1.5rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 60% 40%, rgba(100,100,255,0.15) 0%, transparent 60%);
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .badge {
+      display: inline-block; background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: white; padding: 0.4rem 1.2rem; border-radius: 999px;
+      font-size: 0.8rem; margin-bottom: 1.75rem; letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(2.5rem, 8vw, 5.5rem); margin: 0 0 0.75rem;
+      font-weight: 900; letter-spacing: -0.03em; line-height: 1;
+    }
+    .hero .tagline { font-size: 1.2rem; opacity: 0.75; max-width: 600px; margin: 0 auto; }
+
+    /* Value props */
+    .props { background: #f8f9fa; padding: 3rem 1.5rem; }
+    .props-inner { max-width: 760px; margin: 0 auto; display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
+    .prop { flex: 1; min-width: 180px; text-align: center; padding: 1.5rem 1rem; background: white; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .prop-icon { font-size: 1.75rem; margin-bottom: 0.5rem; }
+    .prop-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.3rem; }
+    .prop-desc { font-size: 0.83rem; color: #6c757d; line-height: 1.4; }
+
+    /* Main content */
+    .main { max-width: 760px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .blurb { font-size: 1.1rem; color: #495057; line-height: 1.75; margin-bottom: 2.5rem; }
+
+    /* Price */
+    .price-section {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; border-radius: 16px; padding: 2rem; margin-bottom: 2.5rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+    }
+    .price-label { font-size: 0.85rem; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.06em; }
+    .price-value { font-size: 2.5rem; font-weight: 900; }
+    .price-note  { font-size: 0.85rem; opacity: 0.7; }
+
+    /* Form */
+    .card {
+      background: white; border-radius: 16px; padding: 2.5rem;
+      box-shadow: 0 6px 32px rgba(0,0,0,0.09); border: 1px solid #f0f0f0;
+    }
+    .card h2 { font-size: 1.4rem; margin: 0 0 0.4rem; }
+    .card .sub { color: #6c757d; font-size: 0.9rem; margin-bottom: 1.75rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.875rem; font-weight: 500; color: #495057; margin-bottom: 0.3rem; }
+    input, textarea {
+      width: 100%; padding: 0.7rem 1rem; border: 1.5px solid #e9ecef;
+      border-radius: 10px; font-size: 0.95rem; font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s; margin-bottom: 1.1rem;
+      background: #fafafa;
+    }
+    input:focus, textarea:focus {
+      outline: none; border-color: #764ba2; background: white;
+      box-shadow: 0 0 0 3px rgba(118,75,162,0.12);
+    }
+    textarea { resize: vertical; min-height: 120px; }
+    button {
+      width: 100%; padding: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s, transform 0.1s; margin-top: 0.25rem;
+    }
+    button:hover { opacity: 0.92; }
+    button:active { transform: scale(0.99); }
+
+    /* Plugin slots */
+    .plugin-slot { margin-top: 2.5rem; }
+
+    /* Footer */
+    .footer { text-align: center; padding: 3rem 1.5rem 2rem; color: #adb5bd; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="badge">Premium .fi · Myynnissä</div>
+    <h1>{{ h1 }}</h1>
+    <p class="tagline">{{ blurb }}</p>
+  </div>
+</div>
+
+<div class="props">
+  <div class="props-inner">
+    <div class="prop">
+      <div class="prop-icon">🇫🇮</div>
+      <div class="prop-title">Suomalainen .fi</div>
+      <div class="prop-desc">Virallinen kansallinen päätason tunnus, luotettava ja tunnettu</div>
+    </div>
+    <div class="prop">
+      <div class="prop-icon">✨</div>
+      <div class="prop-title">Helposti muistettava</div>
+      <div class="prop-desc">Lyhyt, selkeä nimi — pysyy mielessä ensikuulemalta</div>
+    </div>
+    <div class="prop">
+      <div class="prop-icon">⚡</div>
+      <div class="prop-title">Nopea siirto</div>
+      <div class="prop-desc">Verkkotunnus siirretään ostajalle nopeasti sopimuksen jälkeen</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  {% if price_eur %}
+  <div class="price-section">
+    <div>
+      <div class="price-label">Hintapyyntö</div>
+      <div class="price-value">{{ "{:,}".format(price_eur).replace(",", "\u202f") }} €</div>
+    </div>
+    <div class="price-note">Sis. alv 0 % · Neuvottelu mahdollinen</div>
+  </div>
+  {% endif %}
+
+  <!-- Plugin slot: affiliate/local info -->
+  {% if affiliate_ads_html %}
+  <div class="plugin-slot">{{ affiliate_ads_html | safe }}</div>
+  {% endif %}
+  {% if local_info_html %}
+  <div class="plugin-slot">{{ local_info_html | safe }}</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Jätä tarjouspyyntö</h2>
+    <p class="sub">Täytä lomake — vastaamme yleensä saman päivän aikana.</p>
+
+    <form method="post" action="/lead">
+      <input type="hidden" name="domain" value="{{ domain }}">
+
+      <div class="form-row">
+        <div>
+          <label for="name">Nimi *</label>
+          <input id="name" name="name" type="text" required placeholder="Etunimi Sukunimi">
+        </div>
+        <div>
+          <label for="email">Sähköposti *</label>
+          <input id="email" name="email" type="email" required placeholder="sinä@yritys.fi">
+        </div>
+      </div>
+
+      <label for="message">Viesti *</label>
+      <textarea id="message" name="message" required placeholder="Kerro käyttötarkoituksestasi ja tarjouksestasi…"></textarea>
+
+      <button type="submit">Lähetä tarjouspyyntö →</button>
+    </form>
+  </div>
+
+</div>
+
+<div class="footer">
+  <p>{{ domain }} · Yksityinen myynti · Siirto Traficom-rekisterin kautta</p>
+</div>
+
+</body>
+</html>
