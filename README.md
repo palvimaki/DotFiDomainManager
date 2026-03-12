@@ -1,6 +1,6 @@
 #DotFiDomainManager for the .FI Aftermarket
 
-Automatisoitu, Telegram-pohjainen .fi -verkkotunnusportfolion hallintajärjestelmä.
+Automatisoitu, Telegram-käyttöliittymällä toimiva .fi -verkkotunnusportfolion hallintajärjestelmä.
 
 A powerful Telegram-controlled domain portfolio manager for .fi domain aftermarket players. 
 
