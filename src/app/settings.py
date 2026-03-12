@@ -37,6 +37,14 @@ class Settings:
     sedo_default_price_eur: float     = float(os.getenv("SEDO_DEFAULT_PRICE_EUR", "490"))
     sedo_default_min_price_eur: float = float(os.getenv("SEDO_DEFAULT_MIN_PRICE_EUR", "99"))
 
+    # GoDaddy / Afternic marketplace API
+    godaddy_api_key: str       = os.getenv("GODADDY_API_KEY", "")
+    godaddy_api_secret: str    = os.getenv("GODADDY_API_SECRET", "")
+    godaddy_api_env: str       = os.getenv("GODADDY_API_ENV", "production")
+
+    # Dan.com marketplace API
+    dan_api_token: str         = os.getenv("DAN_API_TOKEN", "")
+
     mail_from: str             = os.getenv("MAIL_FROM", "")
     mail_to: str               = os.getenv("MAIL_TO", "")
     smtp_host: str             = os.getenv("SMTP_HOST", "")

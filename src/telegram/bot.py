@@ -29,6 +29,7 @@ def build_application() -> Application:
     from src.telegram.handlers_logs    import cmd_log, cmd_tail, cmd_cert
     from src.telegram.handlers_kanban  import cmd_kanban, cmd_card, cmd_doing, cmd_done
     from src.telegram.handlers_leads   import cmd_leads, cmd_lead
+    from src.telegram.handlers_marketplace import cmd_market
 
     app = Application.builder().token(settings.telegram_bot_token).build()
 
@@ -46,6 +47,7 @@ def build_application() -> Application:
     app.add_handler(CommandHandler("super",     cmd_super))
     app.add_handler(CommandHandler("prune",     cmd_prune))
     app.add_handler(CommandHandler("sedo",      cmd_sedo))
+    app.add_handler(CommandHandler("market",    cmd_market))
 
     app.add_handler(CommandHandler("drops",     cmd_drops))
     app.add_handler(CommandHandler("today",     cmd_today))

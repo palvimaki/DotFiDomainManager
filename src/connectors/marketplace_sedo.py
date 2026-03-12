@@ -19,13 +19,15 @@ Environment variables (set in .env):
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
 from typing import Optional
 from xml.etree import ElementTree as ET
 
 import httpx
 
 from src.app.settings import settings
+from src.connectors.marketplace_base import (
+    Listing, MarketplaceBase, MarketplaceError, register_marketplace,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -37,16 +39,11 @@ EUR = 0
 USD = 1
 GBP = 2
 
+_CURRENCY_MAP = {0: "EUR", 1: "USD", 2: "GBP"}
 
-class SedoError(Exception):
+
+class SedoError(MarketplaceError):
     pass
-
-
-@dataclass
-class SedoDomainStatus:
-    domain:  str
-    status:  str   # "ok" or error description
-    message: str
 
 
 # ── SOAP helpers ──────────────────────────────────────────────────────────────
@@ -95,13 +92,11 @@ def _post(method: str, body_inner: str) -> ET.Element:
         raise SedoError(f"HTTP error calling {method}: {exc}") from exc
 
     root = ET.fromstring(resp.text)
-    # Check for SOAP fault
     fault = root.find(".//{http://schemas.xmlsoap.org/soap/envelope/}Fault")
     if fault is not None:
         code   = _text(fault, "faultcode")
         string = _text(fault, "faultstring")
         raise SedoError(f"SOAP fault {code}: {string}")
-    # Check for SEDOFAULT
     sedofault = root.find(".//SEDOFAULT")
     if sedofault is not None:
         code   = _text(sedofault, "faultcode")
@@ -115,13 +110,14 @@ def _text(el: ET.Element, tag: str) -> str:
     return child.text or "" if child is not None else ""
 
 
-def _parse_domain_results(root: ET.Element) -> list[SedoDomainStatus]:
+def _parse_domain_results(root: ET.Element) -> list[dict]:
     results = []
     for item in root.findall(".//item"):
-        domain  = _text(item, "domainname")
-        status  = _text(item, "statusvalue") or _text(item, "status")
-        message = _text(item, "statusmessage") or _text(item, "message")
-        results.append(SedoDomainStatus(domain=domain, status=status, message=message))
+        results.append({
+            "domain":  _text(item, "domainname"),
+            "status":  _text(item, "statusvalue") or _text(item, "status"),
+            "message": _text(item, "statusmessage") or _text(item, "message"),
+        })
     return results
 
 
@@ -148,99 +144,140 @@ def _domain_entry(
 </item>"""
 
 
-# ── Public API ────────────────────────────────────────────────────────────────
+def _ensure_tld(domain: str) -> str:
+    if not domain.endswith(".fi"):
+        domain += ".fi"
+    return domain
 
-def _check_configured() -> None:
-    if not settings.sedo_partner_id or not settings.sedo_sign_key:
-        raise SedoError(
-            "SEDO_PARTNER_ID and SEDO_SIGN_KEY are not set. "
-            "Apply to the Sedo partner programme to get credentials."
+
+# ── Connector ─────────────────────────────────────────────────────────────────
+
+@register_marketplace
+class SedoMarketplace(MarketplaceBase):
+    name = "sedo"
+
+    def is_configured(self) -> bool:
+        return bool(settings.sedo_partner_id and settings.sedo_sign_key)
+
+    def list_domain(
+        self,
+        domain: str,
+        price: float,
+        *,
+        min_price: Optional[float] = None,
+        fixed_price: bool = False,
+        currency: str = "EUR",
+    ) -> Listing:
+        domain = _ensure_tld(domain)
+        p  = price
+        mp = min_price or settings.sedo_default_min_price_eur
+
+        body = f"""\
+<domainlist SOAP-ENC:arrayType="ns:domainentry[1]" xsi:type="SOAP-ENC:Array">
+  {_domain_entry(domain, p, mp, fixed=fixed_price)}
+</domainlist>"""
+
+        root    = _post("DomainInsert", body)
+        results = _parse_domain_results(root)
+        r       = results[0] if results else {"domain": domain, "status": "unknown", "message": ""}
+
+        if r["status"].lower() not in ("ok", "success", "1"):
+            raise SedoError(f"DomainInsert failed for {domain}: {r['status']} {r['message']}")
+
+        logger.info("Sedo: listed %s at EUR %.0f (min EUR %.0f)", domain, p, mp)
+        return Listing(
+            domain=domain, marketplace="sedo", price=p,
+            min_price=mp, fixed_price=fixed_price,
+            url=f"https://sedo.com/search/details/?domain={domain}",
+            raw=r,
         )
 
+    def update_listing(
+        self,
+        domain: str,
+        price: float,
+        *,
+        min_price: Optional[float] = None,
+        fixed_price: bool = False,
+    ) -> Listing:
+        domain = _ensure_tld(domain)
+        mp = min_price or settings.sedo_default_min_price_eur
 
-def add_domain(
-    domain:    str,
-    price:     Optional[float] = None,
-    min_price: Optional[float] = None,
-    fixed:     bool  = False,
-    language:  str   = "fi",
-) -> SedoDomainStatus:
-    """
-    List a domain for sale on Sedo. Uses SEDO_DEFAULT_PRICE_EUR if price not given.
-    """
-    _check_configured()
-    if not domain.endswith(".fi"):
-        domain += ".fi"
-    p   = price     or settings.sedo_default_price_eur
-    mp  = min_price or settings.sedo_default_min_price_eur
-
-    body = f"""\
+        body = f"""\
 <domainlist SOAP-ENC:arrayType="ns:domainentry[1]" xsi:type="SOAP-ENC:Array">
-  {_domain_entry(domain, p, mp, fixed=fixed, language=language)}
+  {_domain_entry(domain, price, mp, fixed=fixed_price)}
 </domainlist>"""
 
-    root    = _post("DomainInsert", body)
-    results = _parse_domain_results(root)
-    result  = results[0] if results else SedoDomainStatus(domain=domain, status="unknown", message="")
+        root    = _post("DomainEdit", body)
+        results = _parse_domain_results(root)
+        r       = results[0] if results else {"domain": domain, "status": "unknown", "message": ""}
 
-    if result.status.lower() not in ("ok", "success", "1"):
-        raise SedoError(f"DomainInsert failed for {domain}: {result.status} {result.message}")
+        if r["status"].lower() not in ("ok", "success", "1"):
+            raise SedoError(f"DomainEdit failed for {domain}: {r['status']} {r['message']}")
 
-    logger.info("Sedo: listed %s at €%.0f (min €%.0f)", domain, p, mp)
-    return result
+        logger.info("Sedo: updated %s -> EUR %.0f", domain, price)
+        return Listing(
+            domain=domain, marketplace="sedo", price=price,
+            min_price=mp, fixed_price=fixed_price,
+            url=f"https://sedo.com/search/details/?domain={domain}",
+            raw=r,
+        )
 
-
-def update_price(
-    domain:    str,
-    price:     float,
-    min_price: Optional[float] = None,
-    fixed:     bool = False,
-) -> SedoDomainStatus:
-    """Update the asking price for an existing Sedo listing."""
-    _check_configured()
-    if not domain.endswith(".fi"):
-        domain += ".fi"
-    mp = min_price or settings.sedo_default_min_price_eur
-
-    body = f"""\
-<domainlist SOAP-ENC:arrayType="ns:domainentry[1]" xsi:type="SOAP-ENC:Array">
-  {_domain_entry(domain, price, mp, fixed=fixed)}
-</domainlist>"""
-
-    root    = _post("DomainEdit", body)
-    results = _parse_domain_results(root)
-    result  = results[0] if results else SedoDomainStatus(domain=domain, status="unknown", message="")
-
-    if result.status.lower() not in ("ok", "success", "1"):
-        raise SedoError(f"DomainEdit failed for {domain}: {result.status} {result.message}")
-
-    logger.info("Sedo: updated %s → €%.0f", domain, price)
-    return result
-
-
-def remove_domain(domain: str) -> SedoDomainStatus:
-    """Remove a domain from Sedo listing."""
-    _check_configured()
-    if not domain.endswith(".fi"):
-        domain += ".fi"
-
-    body = f"""\
+    def remove_listing(self, domain: str) -> None:
+        domain = _ensure_tld(domain)
+        body = f"""\
 <domainlist SOAP-ENC:arrayType="xsd:string[1]" xsi:type="SOAP-ENC:Array">
   <item xsi:type="xsd:string">{domain}</item>
 </domainlist>"""
 
-    root    = _post("DomainDelete", body)
-    results = _parse_domain_results(root)
-    result  = results[0] if results else SedoDomainStatus(domain=domain, status="unknown", message="")
+        _post("DomainDelete", body)
+        logger.info("Sedo: removed %s", domain)
 
-    logger.info("Sedo: removed %s", domain)
-    return result
+    def get_listing(self, domain: str) -> Optional[Listing]:
+        domain = _ensure_tld(domain)
+        all_listings = self.get_all_listings()
+        for listing in all_listings:
+            if listing.domain == domain:
+                return listing
+        return None
+
+    def get_all_listings(self) -> list[Listing]:
+        root    = _post("DomainList", "")
+        results = []
+        for item in root.findall(".//item"):
+            d = _text(item, "domainname")
+            if not d:
+                continue
+            results.append(Listing(
+                domain=d,
+                marketplace="sedo",
+                price=float(_text(item, "price") or 0),
+                min_price=float(_text(item, "minprice") or 0),
+                status="active",
+                url=f"https://sedo.com/search/details/?domain={d}",
+            ))
+        logger.info("Sedo: account has %d domains", len(results))
+        return results
+
+
+# ── Legacy convenience functions (backwards compatible) ───────────────────────
+
+def add_domain(domain: str, price: Optional[float] = None,
+               min_price: Optional[float] = None, fixed: bool = False,
+               language: str = "fi") -> Listing:
+    mp = SedoMarketplace()
+    p = price or settings.sedo_default_price_eur
+    return mp.list_domain(domain, p, min_price=min_price, fixed_price=fixed)
+
+
+def update_price(domain: str, price: float,
+                 min_price: Optional[float] = None, fixed: bool = False) -> Listing:
+    return SedoMarketplace().update_listing(domain, price, min_price=min_price, fixed_price=fixed)
+
+
+def remove_domain(domain: str) -> None:
+    SedoMarketplace().remove_listing(domain)
 
 
 def list_domains() -> list[str]:
-    """Return all domain names currently in the Sedo account."""
-    _check_configured()
-    root    = _post("DomainList", "")
-    domains = [_text(item, "domainname") for item in root.findall(".//item")]
-    logger.info("Sedo: account has %d domains", len(domains))
-    return [d for d in domains if d]
+    return [l.domain for l in SedoMarketplace().get_all_listings()]

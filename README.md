@@ -1,8 +1,10 @@
-# dotfi
+#DotFiDomainManager for the .FI Aftermarket
 
-Telegram-controlled domain portfolio manager for Finnish .fi domains.
+Automatisoitu, Telegram-pohjainen .fi -verkkotunnusportfolion hallintajärjestelmä.
 
-Automates the full lifecycle from drop list monitoring through registration, DNS provisioning, landing page generation, and sales — all operated via Telegram.
+A powerful Telegram-controlled domain portfolio manager for .fi domain aftermarket players. 
+
+Automates the full lifecycle from drop list monitoring through registration, DNS provisioning, landing page generation, sales listing updates — all operated via Telegram.
 
 ## What it does
 

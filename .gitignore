@@ -18,4 +18,5 @@ certs/
 *.pem
 *.key
 *.crt
+NOTES.md
 .DS_Store

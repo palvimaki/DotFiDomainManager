@@ -314,9 +314,10 @@ def register_domain(domain: str, years: int = 1) -> RegisterResult:
             "Create a registrant contact via create_contact() first."
         )
 
-    # Cloudflare nameservers (set after zone creation; use Traficom defaults for now)
-    cf_ns_1 = os.getenv("CF_NS_1", "albert.ns.cloudflare.com")
-    cf_ns_2 = os.getenv("CF_NS_2", "liz.ns.cloudflare.com")
+    # Cloudflare nameservers — set CF_NS_1 and CF_NS_2 in .env
+    # These are account-specific and assigned when you create your first CF zone.
+    cf_ns_1 = os.getenv("CF_NS_1", "")
+    cf_ns_2 = os.getenv("CF_NS_2", "")
 
     auth_pw = f"Dotfi{uuid.uuid4().hex[:8]}!"  # meets complexity requirements
 
